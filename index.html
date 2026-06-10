@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSON 格式化工具</title>
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <h1>JSON 格式化工具</h1>
+    </div>
+    <div class="toolbar-right">
+      <label class="indent-label">缩进
+        <select id="indent-select">
+          <option value="2" selected>2 空格</option>
+          <option value="4">4 空格</option>
+          <option value="1">1 空格</option>
+          <option value="8">8 空格</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="main-area">
+    <!-- 左侧：输入 -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">输入 JSON</span>
+        <div class="panel-actions">
+          <button id="clear-btn" class="btn-sm btn-secondary" title="清空">清空</button>
+          <button id="paste-btn" class="btn-sm btn-secondary" title="粘贴">粘贴</button>
+          <button id="open-file-btn" class="btn-sm btn-secondary" title="打开文件">打开文件</button>
+        </div>
+      </div>
+      <textarea id="input-area" placeholder='在此粘贴或输入 JSON，例如：{"name":"张三","age":30}'></textarea>
+      <input type="file" id="file-input" accept=".json,.txt" style="display:none">
+    </div>
+
+    <!-- 中间操作按钮 -->
+    <div class="action-bar">
+      <button id="format-btn" class="btn-action btn-primary" title="格式化">格式化 →</button>
+      <button id="minify-btn" class="btn-action btn-primary" title="压缩">压缩 →</button>
+      <button id="validate-btn" class="btn-action btn-secondary" title="验证">验证</button>
+      <button id="escape-btn" class="btn-action btn-secondary" title="转义">转义 →</button>
+      <button id="unescape-btn" class="btn-action btn-secondary" title="反转义">← 反转义</button>
+      <button id="swap-btn" class="btn-action btn-secondary" title="交换输入输出">⇄ 交换</button>
+    </div>
+
+    <!-- 右侧：输出 -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">输出</span>
+        <div class="panel-actions">
+          <button id="view-tree-btn" class="btn-sm btn-view active" title="树形视图">树形</button>
+          <button id="view-text-btn" class="btn-sm btn-view" title="文本视图">文本</button>
+          <span class="separator"></span>
+          <button id="fold-all-btn" class="btn-sm btn-secondary" title="全部折叠">折叠</button>
+          <button id="expand-all-btn" class="btn-sm btn-secondary" title="全部展开">展开</button>
+          <span class="separator"></span>
+          <button id="copy-btn" class="btn-sm btn-secondary" title="复制">复制</button>
+          <button id="save-btn" class="btn-sm btn-secondary" title="保存文件">保存</button>
+        </div>
+      </div>
+      <!-- 搜索栏 -->
+      <div id="search-bar" class="search-bar hidden">
+        <input type="text" id="search-input" placeholder="搜索 key 或 value…" />
+        <span id="search-count" class="search-count"></span>
+        <button id="search-prev" class="btn-search" title="上一个 (Shift+Enter)">▲</button>
+        <button id="search-next" class="btn-search" title="下一个 (Enter)">▼</button>
+        <button id="filter-matches-btn" class="btn-search btn-search-accent" title="只显示字段名或字段值包含搜索词的 JSON 节点">过滤</button>
+        <button id="delete-matches-btn" class="btn-search btn-search-danger" title="删除字段名或字段值包含搜索词的 JSON 节点">删</button>
+        <button id="search-close" class="btn-search" title="关闭 (Esc)">✕</button>
+      </div>
+      <div id="output-container" class="output-container">
+        <textarea id="output-area" readonly placeholder="结果将显示在这里"></textarea>
+        <div id="tree-view" class="tree-view hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部信息栏 -->
+  <div class="status-bar">
+    <div id="stats" class="stats"></div>
+    <div id="message" class="message"></div>
+  </div>
+
+  <script src="src/main.js"></script>
+</body>
+</html>

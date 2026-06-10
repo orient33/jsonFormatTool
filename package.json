@@ -1,0 +1,11 @@
+{
+  "name": "json-format",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "tauri": "cargo tauri",
+    "dev": "cargo tauri dev",
+    "build": "cargo tauri build",
+    "copy-frontend": "cp index.html dist/ && cp -r src dist/"
+  }
+}
