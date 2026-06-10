@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use serde::{Deserialize, Serialize};
+use std::process::Command;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 struct Config {
@@ -74,6 +75,57 @@ fn config_path() -> std::path::PathBuf {
     let dir = std::path::PathBuf::from(&home).join(".config").join("json-format-tool");
     std::fs::create_dir_all(&dir).ok();
     dir.join("config.json")
+}
+
+#[tauri::command]
+fn load_from_command(command: String) -> Result<String, String> {
+    let command = command.trim();
+    if command.is_empty() {
+        return Err("请输入要执行的命令".to_string());
+    }
+
+    let output = Command::new("sh")
+        .arg("-c")
+        .arg(command)
+        .output()
+        .map_err(|e| format!("命令执行失败: {}", e))?;
+
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+        let message = if stderr.is_empty() {
+            format!("命令退出状态: {}", output.status)
+        } else {
+            stderr
+        };
+        return Err(message);
+    }
+
+    Ok(String::from_utf8_lossy(&output.stdout).to_string())
+}
+
+#[tauri::command]
+fn load_from_url(url: String) -> Result<String, String> {
+    let url = url.trim();
+    if !(url.starts_with("http://") || url.starts_with("https://")) {
+        return Err("仅支持 http:// 或 https:// URL".to_string());
+    }
+
+    let output = Command::new("curl")
+        .args(["--fail", "--silent", "--show-error", "--location", "--max-time", "30", url])
+        .output()
+        .map_err(|e| format!("URL 请求失败，请确认已安装 curl: {}", e))?;
+
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+        let message = if stderr.is_empty() {
+            format!("请求失败，退出状态: {}", output.status)
+        } else {
+            stderr
+        };
+        return Err(message);
+    }
+
+    Ok(String::from_utf8_lossy(&output.stdout).to_string())
 }
 
 #[tauri::command]
@@ -285,6 +337,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             load_config,
             save_config,
+            load_from_command,
+            load_from_url,
             format_json,
             minify_json,
             validate_json,

@@ -1,31 +1,40 @@
 # Repository Guidelines
 
-## Project Structure & Module Organization
+## 项目结构与文件用途
 
-This repository is a small Tauri desktop app for JSON formatting. The frontend lives at the root and in `src/`: `index.html` is the entry page, `src/main.js` contains browser behavior, and `src/style.css` contains styling. The Tauri/Rust shell lives in `src-tauri/`, with Rust code in `src-tauri/src/main.rs`, configuration in `src-tauri/tauri.conf.json`, permissions in `src-tauri/capabilities/`, and icons in `src-tauri/icons/`. Generated files are placed in `dist/`; do not edit them unless the change is release-related.
+这是一个用于 JSON 格式化的 Tauri 桌面应用，前端使用原生 HTML/CSS/JavaScript，桌面壳与系统能力由 Rust/Tauri 提供。
 
-## Build, Test, and Development Commands
+- `index.html`：应用主页面，定义左右面板、工具栏、搜索栏和按钮结构。
+- `src/`：前端源码目录；`src/main.js` 负责 JSON 格式化、树形展示、搜索、过滤、删除、缓存等交互逻辑；`src/style.css` 负责界面样式。
+- `src-tauri/`：Tauri 后端与打包配置目录；`src-tauri/src/main.rs` 是 Rust 入口；`src-tauri/tauri.conf.json` 配置窗口、构建和打包；`src-tauri/capabilities/` 配置权限；`src-tauri/icons/` 存放应用图标。
+- `package.json`：定义开发、构建和复制前端资源的 npm 脚本。
+- `build_deb.sh`：Linux Debian 包构建脚本。
+- `dist/`：构建/运行前复制出的前端产物，属于生成目录，不应直接修改。
+- `.gitignore`：声明依赖、构建产物、日志和编辑器文件的忽略规则。
+- `AGENTS.md`：本文件，给贡献者和自动化代理提供仓库工作指南。
 
-- `npm run dev`: starts the Tauri development app with live local iteration.
-- `npm run build`: builds the production Tauri application bundle.
-- `npm run tauri -- <args>`: runs arbitrary Tauri CLI commands through Cargo, for example `npm run tauri -- info`.
-- `npm run copy-frontend`: copies `index.html` and `src/` into `dist/` for packaging workflows.
-- `./build_deb.sh`: runs the project’s Debian package build script when preparing Linux packages.
+## 构建、测试与开发命令
 
-Run commands from the repository root unless a tool specifically requires `src-tauri/` as the working directory.
+- `npm run dev`：复制前端资源并启动 Tauri 开发应用。
+- `npm run build`：构建生产版 Tauri 应用包。
+- `npm run tauri -- <args>`：执行 Tauri CLI 命令，例如 `npm run tauri -- info`。
+- `npm run copy-frontend`：将 `index.html` 和 `src/` 复制到 `dist/`。
+- `./build_deb.sh`：构建 Debian 安装包。
 
-## Coding Style & Naming Conventions
+默认在仓库根目录执行命令；Rust 检查可进入 `src-tauri/` 后执行 `cargo check`。
 
-Use dependency-light JavaScript and CSS. Prefer `const` and `let`, descriptive function names, and camelCase JavaScript identifiers. Keep DOM selectors and event handlers close to related behavior in `src/main.js`. Use 2-space indentation for HTML, CSS, and JavaScript. For Rust under `src-tauri/`, run `cargo fmt` and use snake_case for functions and modules.
+## 代码风格与命名约定
 
-## Testing Guidelines
+HTML、CSS、JavaScript 使用 2 空格缩进。JavaScript 优先使用 `const`/`let`，变量和函数使用 camelCase，函数名应描述具体行为。DOM 查询、事件绑定和相关业务逻辑尽量放在相近位置。Rust 代码遵循标准 `cargo fmt` 格式，函数和模块使用 snake_case。
 
-No automated test suite is currently defined in `package.json`. Validate changes manually with `npm run dev`, especially JSON parsing, formatting, error display, and copy/paste behavior. For Rust-side changes, run `cd src-tauri && cargo check` before building. If tests are added later, place frontend tests near `src/` and Rust tests beside the relevant Rust modules or in `src-tauri/tests/`.
+## 测试与验证
 
-## Commit & Pull Request Guidelines
+当前 `package.json` 未定义自动化测试。修改前端交互后，请使用 `npm run dev` 手动验证 JSON 格式化、树形展开、搜索、过滤、删除、复制、粘贴和缓存行为。修改 Rust/Tauri 配置或后端逻辑后，至少运行 `cd src-tauri && cargo check`。
 
-This working tree does not include Git history, so use concise, imperative commit messages such as `Add JSON validation error state`. Keep commits focused on one logical change. Pull requests should include a summary, verification steps, linked issues when applicable, and screenshots or recordings for UI changes.
+## 提交与 Pull Request 规范
 
-## Agent-Specific Instructions
+提交信息使用简短祈使句，例如 `Add JSON filter action`。每个提交只包含一个逻辑变更。Pull Request 应包含变更摘要、验证步骤、关联 issue；涉及 UI 的改动请附截图或录屏。
 
-Make minimal, targeted edits. Do not modify `dist/` or `src-tauri/target/` unless packaging output is part of the requested task. Prefer fixing the source files in `index.html`, `src/`, or `src-tauri/` and then rebuilding generated artifacts when needed.
+## 代理工作注意事项
+
+优先修改源码文件：`index.html`、`src/`、`src-tauri/`。不要直接修改 `dist/`、`src-tauri/target/` 或 `src-tauri/gen/`，除非任务明确要求处理生成产物。修改源码后如需运行应用或打包，可执行 `npm run copy-frontend` 同步生成目录。

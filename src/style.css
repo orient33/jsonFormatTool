@@ -47,6 +47,12 @@ body {
   padding: 3px 6px;
   font-size: 12px;
   cursor: pointer;
+  color-scheme: dark;
+}
+
+.indent-label select option {
+  background: #313244;
+  color: #cdd6f4;
 }
 
 /* Main area */
@@ -94,6 +100,44 @@ body {
   height: 14px;
   background: #45475a;
   margin: 0 4px;
+}
+
+.input-source-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #181825;
+  border-bottom: 1px solid #313244;
+  flex-shrink: 0;
+}
+
+.input-source-bar select,
+.input-source-bar input {
+  background: #313244;
+  color: #cdd6f4;
+  border: 1px solid #45475a;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  color-scheme: dark;
+}
+
+.input-source-bar select option {
+  background: #313244;
+  color: #cdd6f4;
+}
+
+.input-source-bar input {
+  flex: 1;
+  min-width: 0;
+}
+
+.input-source-bar select:focus,
+.input-source-bar input:focus {
+  border-color: #cba6f7;
 }
 
 textarea {

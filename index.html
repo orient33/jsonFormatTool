@@ -34,6 +34,15 @@
           <button id="open-file-btn" class="btn-sm btn-secondary" title="打开文件">打开文件</button>
         </div>
       </div>
+      <div class="input-source-bar">
+        <select id="input-source-select" title="选择输入来源">
+          <option value="text">文本</option>
+          <option value="command">命令</option>
+          <option value="url">URL</option>
+        </select>
+        <input id="input-source-field" class="hidden" type="text" placeholder="输入命令或 http/https URL" />
+        <button id="load-source-btn" class="btn-sm btn-secondary hidden" title="加载输入来源">加载</button>
+      </div>
       <textarea id="input-area" placeholder='在此粘贴或输入 JSON，例如：{"name":"张三","age":30}'></textarea>
       <input type="file" id="file-input" accept=".json,.txt" style="display:none">
     </div>

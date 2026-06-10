@@ -15,6 +15,9 @@ const copyBtn = document.getElementById("copy-btn");
 const saveBtn = document.getElementById("save-btn");
 const openFileBtn = document.getElementById("open-file-btn");
 const fileInput = document.getElementById("file-input");
+const inputSourceSelect = document.getElementById("input-source-select");
+const inputSourceField = document.getElementById("input-source-field");
+const loadSourceBtn = document.getElementById("load-source-btn");
 const indentSelect = document.getElementById("indent-select");
 const statsDiv = document.getElementById("stats");
 const messageDiv = document.getElementById("message");
@@ -49,6 +52,27 @@ function saveInputCache() {
 }
 
 inputArea.addEventListener("input", saveInputCache);
+
+function setInputText(text) {
+  inputArea.value = text;
+  saveInputCache();
+}
+
+function updateInputSourceControls() {
+  const source = inputSourceSelect.value;
+  const isText = source === "text";
+  inputSourceField.classList.toggle("hidden", isText);
+  loadSourceBtn.classList.toggle("hidden", isText);
+  if (source === "command") {
+    inputSourceField.placeholder = "输入命令，例如：cat data.json";
+    loadSourceBtn.textContent = "执行";
+  } else if (source === "url") {
+    inputSourceField.placeholder = "输入 http/https URL";
+    loadSourceBtn.textContent = "请求";
+  }
+}
+
+inputSourceSelect.addEventListener("change", updateInputSourceControls);
 
 // --- View mode ---
 let currentView = "tree";
@@ -772,11 +796,42 @@ copyBtn.addEventListener("click", async () => {
 pasteBtn.addEventListener("click", async () => {
   try {
     const text = await navigator.clipboard.readText();
-    inputArea.value = text;
-    saveInputCache();
+    setInputText(text);
     showMessage("已粘贴", "info");
   } catch (_) {
     showMessage("无法读取剪贴板", "error");
+  }
+});
+
+loadSourceBtn.addEventListener("click", async () => {
+  const source = inputSourceSelect.value;
+  const value = inputSourceField.value.trim();
+  if (!value) {
+    showMessage(source === "command" ? "请输入命令" : "请输入 URL", "error");
+    return;
+  }
+
+  loadSourceBtn.disabled = true;
+  const originalText = loadSourceBtn.textContent;
+  loadSourceBtn.textContent = "加载中…";
+  try {
+    const text = await invoke(source === "command" ? "load_from_command" : "load_from_url", {
+      [source === "command" ? "command" : "url"]: value,
+    });
+    setInputText(text);
+    showMessage(source === "command" ? "命令输出已加载" : "URL 响应已加载", "success");
+  } catch (e) {
+    showMessage((source === "command" ? "命令执行失败: " : "URL 请求失败: ") + e, "error");
+  } finally {
+    loadSourceBtn.disabled = false;
+    loadSourceBtn.textContent = originalText;
+  }
+});
+
+inputSourceField.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    loadSourceBtn.click();
   }
 });
 
@@ -802,8 +857,7 @@ fileInput.addEventListener("change", (e) => {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    inputArea.value = reader.result;
-    saveInputCache();
+    setInputText(reader.result);
     showMessage("已加载: " + file.name, "info");
   };
   reader.readAsText(file);
@@ -821,4 +875,5 @@ document.addEventListener("keydown", (e) => {
 // --- Init ---
 loadConfig();
 loadInputCache();
+updateInputSourceControls();
 setViewMode("tree");
