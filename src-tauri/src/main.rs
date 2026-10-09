@@ -7,6 +7,7 @@ use std::process::Command;
 struct Config {
     indent: u32,
     auto_format: bool,
+    input_wrap: bool,
 }
 
 impl Default for Config {
@@ -14,6 +15,7 @@ impl Default for Config {
         Self {
             indent: 2,
             auto_format: true,
+            input_wrap: true,
         }
     }
 }

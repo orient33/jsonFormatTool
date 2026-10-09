@@ -65,10 +65,11 @@ body {
 
 /* Panels */
 .panel {
-  flex: 1;
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  min-width: 120px;
 }
 
 .panel-header {
@@ -140,6 +141,22 @@ body {
   border-color: #cba6f7;
 }
 
+.wrap-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #a6adc8;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wrap-label input {
+  accent-color: #cba6f7;
+  cursor: pointer;
+  margin: 0;
+}
+
 textarea {
   flex: 1;
   background: #1e1e2e;
@@ -152,12 +169,25 @@ textarea {
   resize: none;
   outline: none;
   overflow: auto;
-  white-space: pre;
   tab-size: 2;
 }
 
 textarea::placeholder {
   color: #585b70;
+}
+
+/* Input area wraps by default; toggle .no-wrap for horizontal scroll */
+#input-area {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+#input-area.no-wrap {
+  white-space: pre;
+  word-wrap: normal;
+  overflow-wrap: normal;
+  overflow-x: auto;
 }
 
 #output-area {
@@ -422,6 +452,36 @@ textarea::placeholder {
 }
 
 /* Action bar */
+.splitter {
+  width: 5px;
+  background: #1e1e2e;
+  cursor: col-resize;
+  flex-shrink: 0;
+  position: relative;
+  transition: background 0.15s;
+}
+
+.splitter::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 40px;
+  background: #45475a;
+}
+
+.splitter:hover,
+.splitter.active {
+  background: #313244;
+}
+
+.splitter:hover::after,
+.splitter.active::after {
+  background: #cba6f7;
+}
+
 .action-bar {
   display: flex;
   flex-direction: column;

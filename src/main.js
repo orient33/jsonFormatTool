@@ -33,6 +33,7 @@ const searchNext = document.getElementById("search-next");
 const filterMatchesBtn = document.getElementById("filter-matches-btn");
 const deleteMatchesBtn = document.getElementById("delete-matches-btn");
 const searchClose = document.getElementById("search-close");
+const inputWrapToggle = document.getElementById("input-wrap-toggle");
 
 const INPUT_CACHE_KEY = "json-format.input-cache";
 
@@ -106,17 +107,33 @@ async function loadConfig() {
   try {
     config = await invoke("load_config");
     indentSelect.value = String(config.indent || 2);
+    if (config.input_wrap !== false) {
+      inputWrapToggle.checked = true;
+    } else {
+      inputWrapToggle.checked = false;
+    }
+    applyInputWrap();
   } catch (_) {}
 }
 
 async function saveConfig() {
   config.indent = parseInt(indentSelect.value) || 2;
+  config.input_wrap = inputWrapToggle.checked;
   try {
     await invoke("save_config", { config });
   } catch (_) {}
 }
 
+function applyInputWrap() {
+  inputArea.classList.toggle("no-wrap", !inputWrapToggle.checked);
+}
+
 indentSelect.addEventListener("change", saveConfig);
+
+inputWrapToggle.addEventListener("change", () => {
+  applyInputWrap();
+  saveConfig();
+});
 
 // --- Message helpers ---
 let messageTimer = null;
@@ -871,6 +888,45 @@ document.addEventListener("keydown", (e) => {
     formatBtn.click();
   }
 });
+
+// --- Surrounding splitter resizing ---
+const leftPanel = document.querySelector(".main-area .panel:nth-of-type(1)");
+const rightPanel = document.querySelector(".main-area .panel:nth-of-type(2)");
+const leftSplitter = document.getElementById("left-splitter");
+const rightSplitter = document.getElementById("right-splitter");
+
+function setupSplitter(splitter, targetPanel) {
+  let startX = 0;
+  let startWidth = 0;
+
+  splitter.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+    startX = e.clientX;
+    startWidth = targetPanel.getBoundingClientRect().width;
+    splitter.classList.add("active");
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+    document.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseup", onUp);
+  });
+
+  function onMove(e) {
+    const delta = e.clientX - startX;
+    const newWidth = Math.max(120, startWidth + delta);
+    targetPanel.style.flex = "0 0 " + newWidth + "px";
+  }
+
+  function onUp() {
+    splitter.classList.remove("active");
+    document.body.style.cursor = "";
+    document.body.style.userSelect = "";
+    document.removeEventListener("mousemove", onMove);
+    document.removeEventListener("mouseup", onUp);
+  }
+}
+
+setupSplitter(leftSplitter, leftPanel);
+setupSplitter(rightSplitter, rightPanel);
 
 // --- Init ---
 loadConfig();
