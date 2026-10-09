@@ -350,3 +350,16 @@ fn main() {
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
+
+#[cfg(test)]
+mod order_tests {
+    #[test]
+    fn keeps_key_order() {
+        let input = r#"{"version":"v0.9","updateDataModel":{"surfaceId":"m1","path":"/","value":{"date":"d","weather":"w"}}}"#;
+        let value: serde_json::Value = serde_json::from_str(input).unwrap();
+        assert_eq!(serde_json::to_string(&value).unwrap(), input);
+        let pretty = super::reindent_json(&value, 4);
+        let expected = "{\n    \"version\": \"v0.9\",\n    \"updateDataModel\"";
+        assert!(pretty.starts_with(expected));
+    }
+}
